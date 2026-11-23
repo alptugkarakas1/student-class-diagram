@@ -90,7 +90,7 @@ classDiagram
 | UML element | Java construct | File |
 |---|---|---|
 | Abstract class `Person`, abstract method `getRole()` | `abstract class`, `abstract` method | `Person.java` |
-| Generalization `Student --|> Person` | `class Student extends Person` | `Student.java` |
+| Generalization (Student is a Person) | `class Student extends Person` | `Student.java` |
 | Composition `Student *-- Address` | `final Address` field set in the constructor | `Student.java` |
 | Aggregation `Department o-- Student` | `List<Student>` in `Department`, bidirectional link kept by `setDepartment()` | `Department.java`, `Student.java` |
 | Association class `Enrollment` (Student ↔ Course) | Class holding `Student`, `Course`, `semester`, `grade` | `Enrollment.java` |
