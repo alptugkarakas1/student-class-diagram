@@ -120,3 +120,66 @@ GPA: 3.73
 Completed credits: 11
 Students in Software Engineering: 1
 ```
+
+## Student API (HTTP methods)
+
+`StudentApi.java` turns the Student class implementation into a simple **REST API**.
+It uses the HTTP methods **GET, POST, PUT and DELETE** (CRUD) and is built only with the
+JDK's built-in HTTP server (`com.sun.net.httpserver`), so it needs **no external libraries**.
+Data is kept in memory and starts with the same sample student as `Main`.
+
+### Run
+
+```bash
+javac -d out $(find src -name "*.java")
+java -cp out com.university.StudentApi      # http://localhost:8080/students
+```
+
+In a second terminal, `./test_api.sh` calls every endpoint; its output is in `test_output.txt`.
+
+### Endpoints
+
+| Method | Path | Description | Success |
+|---|---|---|---|
+| GET | `/students` | List all students | 200 OK |
+| GET | `/students/{id}` | Get one student with enrollments, GPA and completed credits | 200 OK |
+| POST | `/students` | Create a student | 201 Created |
+| PUT | `/students/{id}` | Update e-mail and/or department | 200 OK |
+| DELETE | `/students/{id}` | Delete a student | 204 No Content |
+| GET | `/students/{id}/enrollments` | List a student's enrollments | 200 OK |
+| POST | `/students/{id}/enrollments` | Enroll in a course | 201 Created |
+| PUT | `/students/{id}/enrollments/{code}` | Assign a grade | 200 OK |
+| DELETE | `/students/{id}/enrollments/{code}?semester=...` | Drop a course | 200 OK |
+| GET | `/courses` | List courses | 200 OK |
+| GET | `/departments` | List departments | 200 OK |
+
+### Error responses
+
+| Status | When |
+|---|---|
+| 400 Bad Request | Invalid data, e.g. an invalid e-mail or a missing required field |
+| 404 Not Found | Student or course does not exist |
+| 405 Method Not Allowed | The HTTP method is not supported on that path |
+| 409 Conflict | Student already exists, already enrolled, course is full, or credit limit exceeded |
+
+Errors are returned as JSON, e.g. `{"error":"SWE499 is full"}`.
+The business rules come from the classes themselves (`Person.setEmail`, `Student.enroll`, `Student.drop`).
+
+### Examples
+
+```bash
+# create a student
+curl -X POST http://localhost:8080/students -H "Content-Type: application/json" \
+     -d '{"studentId":"2021002","firstName":"Ayse","lastName":"Demir","email":"ayse.demir@uni.edu.tr","year":2,"department":"SWE"}'
+
+# enroll in a course
+curl -X POST http://localhost:8080/students/2021002/enrollments -H "Content-Type: application/json" \
+     -d '{"courseCode":"SWE304","semester":"2026-Fall"}'
+
+# assign a grade
+curl -X PUT http://localhost:8080/students/2021002/enrollments/SWE304 -H "Content-Type: application/json" \
+     -d '{"semester":"2026-Fall","grade":"BB"}'
+
+# delete the student
+curl -X DELETE http://localhost:8080/students/2021002
+```

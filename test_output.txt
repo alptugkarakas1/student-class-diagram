@@ -1,0 +1,68 @@
+
+>>> curl -X GET http://localhost:8080/students
+[{"studentId":"2021001","firstName":"Ali","lastName":"Yilmaz","email":"ali.yilmaz@uni.edu.tr","year":3,"role":"Student","department":"SWE","address":"Kampus Cad. No:1, 34000 Istanbul, Turkiye","enrollments":[{"course":"SWE202","semester":"2025-Fall","grade":"BA"},{"course":"SWE301","semester":"2026-Spring","grade":"AA"}],"gpa":3.73,"completedCredits":11}]
+[HTTP 200]
+
+>>> curl -X GET http://localhost:8080/students/2021001
+{"studentId":"2021001","firstName":"Ali","lastName":"Yilmaz","email":"ali.yilmaz@uni.edu.tr","year":3,"role":"Student","department":"SWE","address":"Kampus Cad. No:1, 34000 Istanbul, Turkiye","enrollments":[{"course":"SWE202","semester":"2025-Fall","grade":"BA"},{"course":"SWE301","semester":"2026-Spring","grade":"AA"}],"gpa":3.73,"completedCredits":11}
+[HTTP 200]
+
+>>> curl -X POST http://localhost:8080/students -H Content-Type: application/json -d {"studentId":"2021002","firstName":"Ayse","lastName":"Demir","email":"ayse.demir@uni.edu.tr","year":2,"city":"Nicosia","country":"Cyprus","department":"SWE"}
+{"studentId":"2021002","firstName":"Ayse","lastName":"Demir","email":"ayse.demir@uni.edu.tr","year":2,"role":"Student","department":"SWE","address":",  Nicosia, Cyprus","enrollments":[],"gpa":0.00,"completedCredits":0}
+[HTTP 201]
+
+>>> curl -X POST http://localhost:8080/students -H Content-Type: application/json -d {"studentId":"2021003","firstName":"Can","lastName":"Kaya","email":"wrong-email"}
+{"error":"Invalid e-mail: wrong-email"}
+[HTTP 400]
+
+>>> curl -X POST http://localhost:8080/students -H Content-Type: application/json -d {"studentId":"2021001","firstName":"Copy","lastName":"Student","email":"copy@uni.edu.tr"}
+{"error":"Student 2021001 already exists"}
+[HTTP 409]
+
+>>> curl -X PUT http://localhost:8080/students/2021002 -H Content-Type: application/json -d {"email":"ayse.d@uni.edu.tr","department":"CMPE"}
+{"studentId":"2021002","firstName":"Ayse","lastName":"Demir","email":"ayse.d@uni.edu.tr","year":2,"role":"Student","department":"CMPE","address":",  Nicosia, Cyprus","enrollments":[],"gpa":0.00,"completedCredits":0}
+[HTTP 200]
+
+>>> curl -X POST http://localhost:8080/students/2021002/enrollments -H Content-Type: application/json -d {"courseCode":"SWE304","semester":"2026-Fall"}
+{"studentId":"2021002","firstName":"Ayse","lastName":"Demir","email":"ayse.d@uni.edu.tr","year":2,"role":"Student","department":"CMPE","address":",  Nicosia, Cyprus","enrollments":[{"course":"SWE304","semester":"2026-Fall","grade":null}],"gpa":0.00,"completedCredits":0}
+[HTTP 201]
+
+>>> curl -X POST http://localhost:8080/students/2021002/enrollments -H Content-Type: application/json -d {"courseCode":"SWE304","semester":"2026-Fall"}
+{"error":"Ayse Demir is already enrolled in SWE304"}
+[HTTP 409]
+
+>>> curl -X POST http://localhost:8080/students/2021002/enrollments -H Content-Type: application/json -d {"courseCode":"SWE499","semester":"2026-Fall"}
+{"studentId":"2021002","firstName":"Ayse","lastName":"Demir","email":"ayse.d@uni.edu.tr","year":2,"role":"Student","department":"CMPE","address":",  Nicosia, Cyprus","enrollments":[{"course":"SWE304","semester":"2026-Fall","grade":null},{"course":"SWE499","semester":"2026-Fall","grade":null}],"gpa":0.00,"completedCredits":0}
+[HTTP 201]
+
+>>> curl -X POST http://localhost:8080/students/2021001/enrollments -H Content-Type: application/json -d {"courseCode":"SWE499","semester":"2026-Fall"}
+{"error":"SWE499 is full"}
+[HTTP 409]
+
+>>> curl -X PUT http://localhost:8080/students/2021002/enrollments/SWE304 -H Content-Type: application/json -d {"semester":"2026-Fall","grade":"BB"}
+{"studentId":"2021002","firstName":"Ayse","lastName":"Demir","email":"ayse.d@uni.edu.tr","year":2,"role":"Student","department":"CMPE","address":",  Nicosia, Cyprus","enrollments":[{"course":"SWE304","semester":"2026-Fall","grade":"BB"},{"course":"SWE499","semester":"2026-Fall","grade":null}],"gpa":3.00,"completedCredits":6}
+[HTTP 200]
+
+>>> curl -X DELETE http://localhost:8080/students/2021002/enrollments/SWE499?semester=2026-Fall
+{"studentId":"2021002","firstName":"Ayse","lastName":"Demir","email":"ayse.d@uni.edu.tr","year":2,"role":"Student","department":"CMPE","address":",  Nicosia, Cyprus","enrollments":[{"course":"SWE304","semester":"2026-Fall","grade":"BB"}],"gpa":3.00,"completedCredits":6}
+[HTTP 200]
+
+>>> curl -X GET http://localhost:8080/courses
+[{"code":"SWE202","title":"Algorithms","credits":6,"capacity":40,"hasSeat":true},{"code":"SWE301","title":"Database Systems","credits":5,"capacity":40,"hasSeat":true},{"code":"SWE304","title":"Object-Oriented Design","credits":6,"capacity":40,"hasSeat":true},{"code":"SWE499","title":"Graduation Project","credits":8,"capacity":1,"hasSeat":true}]
+[HTTP 200]
+
+>>> curl -X GET http://localhost:8080/departments
+[{"code":"SWE","name":"Software Engineering","students":1},{"code":"CMPE","name":"Computer Engineering","students":1}]
+[HTTP 200]
+
+>>> curl -X DELETE http://localhost:8080/students/2021002
+
+[HTTP 204]
+
+>>> curl -X GET http://localhost:8080/students/2021002
+{"error":"Student 2021002 not found"}
+[HTTP 404]
+
+>>> curl -X PATCH http://localhost:8080/students
+{"error":"Method PATCH not allowed on /students"}
+[HTTP 405]
