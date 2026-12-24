@@ -183,3 +183,62 @@ curl -X PUT http://localhost:8080/students/2021002/enrollments/SWE304 -H "Conten
 # delete the student
 curl -X DELETE http://localhost:8080/students/2021002
 ```
+
+## Graphical User Interface (GUI)
+
+`StudentGUI.java` is a simple desktop GUI for the Student class diagram, built with **Java Swing**
+(part of the JDK, no external libraries). It works directly with the model classes
+`Person`, `Student`, `Address`, `Department`, `Course`, `Enrollment` and `Grade`.
+
+### Run
+
+```bash
+javac -d out $(find src -name "*.java")
+java -cp out com.university.StudentGUI
+```
+
+### Features
+
+| Tab | What the user can do | Classes used |
+|---|---|---|
+| **Students** | List students; add a new student (ID, name, e-mail, year, department, address); update e-mail and department; delete a student (with confirmation) | `Student`, `Person`, `Address`, `Department` |
+| **Enrollments & Grades** | Choose a student; enroll in a course for a semester; assign a grade (AA–FF); drop a course; see GPA, completed credits and credits per semester | `Enrollment`, `Course`, `Grade` |
+| **Courses** | See every course with capacity, enrolled students, seats left and Open/Full status | `Course` |
+
+### Input validation
+
+Every input is checked before it reaches the model, and the wrong field is highlighted in red.
+Messages appear in the status bar at the bottom (green = success, red = error).
+
+| Input | Rule |
+|---|---|
+| Student ID | exactly 7 digits and not already used |
+| First / last name | required, letters only |
+| E-mail | valid format, e.g. `name@uni.edu.tr` |
+| Year | 1 – 6 (spinner) |
+| Postal code | digits only |
+| Semester | `2026-Fall`, `2026-Spring` or `2026-Summer` |
+| Grade | must be chosen from AA, BA, BB, CB, CC, DC, DD, FF |
+
+The business rules inside the classes are shown to the user as well: a student cannot enroll
+in the same course twice, a full course cannot accept new students, the credit limit per semester
+(`MAX_CREDITS_PER_SEMESTER = 30`) cannot be exceeded, and a graded course cannot be dropped.
+Fields that are `final` in the `Student` class (ID, names, year, address) are read-only after a student is created.
+
+### Screenshots
+
+**Students** – list and form
+
+![Students tab](docs/gui-students.png)
+
+**Input validation** – invalid student ID
+
+![Validation error](docs/gui-validation.png)
+
+**Enrollments & Grades** – GPA and credits update automatically
+
+![Enrollments tab](docs/gui-enrollments.png)
+
+**Courses** – seats left and status
+
+![Courses tab](docs/gui-courses.png)
